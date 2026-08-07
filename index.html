@@ -8,15 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
 <style>
-
+  /* TE AMOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO */
 </style>
 </head>
 <body>
 
 <script>
-  // ============ TE AMOOOOOOOOOOOOOOOOOOOOOOOOOOOOO ============
+  
   const CONFIG = {
-    miNombre: "Yo",                     
+    miNombre: "Yo",                     // tu nombre
     preguntaPortada: "¿Te gusto tanto como tú a mí?",
     preguntas: [
       {
@@ -52,9 +52,10 @@
         texto: "Algo que quieras decirme (va sin filtro, lo prometo):"
       }
     ],
-    mensajeFinal: "Gracias por responder 💛 Ahora ya lo sabes oficialmente... me gustas."
+    mensajeFinal: "Gracias por responder 💛 Ahora ya lo sabes oficialmente... me gustas.",
+    miWhatsapp: ""
   };
-  
+
 </script>
 
 <style>
@@ -353,6 +354,13 @@
     <div class="heart">💛</div>
     <p class="final-msg" id="final-msg"></p>
     <div class="recap" id="recap"></div>
+    <div class="nav-row" id="share-row" style="margin-top:20px;">
+      <button class="btn wide" id="btn-compartir">Compartir mis respuestas 📤</button>
+    </div>
+    <div class="nav-row hidden" id="whatsapp-row" style="margin-top:10px;">
+      <button class="btn alt wide" id="btn-whatsapp">Enviarle por WhatsApp 💬</button>
+    </div>
+    <p id="copy-note" style="font-size:13px; opacity:0.7; margin-top:10px;"></p>
   </div>
 </div>
 
@@ -461,6 +469,14 @@
     }
   });
 
+  function textoRespuestas(){
+    let txt = "Mis respuestas 💛\n\n";
+    CONFIG.preguntas.forEach((p, i) => {
+      txt += `${p.texto}\n→ ${respuestas[i]}\n\n`;
+    });
+    return txt;
+  }
+
   function mostrarFinal(){
     $('final-msg').textContent = CONFIG.mensajeFinal;
     $('recap').innerHTML = CONFIG.preguntas.map((p, i) =>
@@ -470,6 +486,30 @@
     if (window.confetti){
       setTimeout(() => confetti({ particleCount: 140, spread: 100, origin: { y: 0.5 } }), 200);
     }
+
+    if (CONFIG.miWhatsapp && CONFIG.miWhatsapp.trim() !== ""){
+      $('whatsapp-row').classList.remove('hidden');
+      $('btn-whatsapp').addEventListener('click', () => {
+        const url = `https://wa.me/${CONFIG.miWhatsapp}?text=${encodeURIComponent(textoRespuestas())}`;
+        window.open(url, '_blank');
+      });
+    }
+
+    $('btn-compartir').addEventListener('click', async () => {
+      const texto = textoRespuestas();
+      if (navigator.share){
+        try{
+          await navigator.share({ title: 'Mis respuestas 💛', text: texto });
+        }catch(e)
+      } else {
+        try{
+          await navigator.clipboard.writeText(texto);
+          $('copy-note').textContent = "¡Copiado! Pégalo donde quieras enviarlo 💌";
+        }catch(e){
+          $('copy-note').textContent = "No se pudo copiar automáticamente, selecciona el texto de arriba y cópialo tú misma.";
+        }
+      }
+    });
   }
 </script>
 </body>
